@@ -91,6 +91,7 @@ jobs:
           path: .fleet
           persist-credentials: false
       - uses: actions/checkout@v4
+        continue-on-error: ${{ inputs.submodules == 'false' }}
         with:
           repository: ${{ inputs.repository }}
           ref: ${{ inputs.sha }}
