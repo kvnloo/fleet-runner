@@ -39,6 +39,10 @@ on:
         description: Maximum command duration in minutes
         default: '20'
         type: string
+      submodules:
+        description: Target checkout submodules (recursive or false)
+        default: recursive
+        type: string
       request_id:
         description: Unique fleet client correlation identifier
         required: true
@@ -92,7 +96,7 @@ jobs:
           ref: ${{ inputs.sha }}
           path: target
           persist-credentials: false
-          submodules: recursive
+          submodules: ${{ inputs.submodules }}
       - id: command
         shell: bash
         env:
