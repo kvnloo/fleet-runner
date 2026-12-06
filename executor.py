@@ -15,13 +15,9 @@ import urllib.request
 def run_label(runner):
     """Map a requested label to the label the job runs on.
 
-    Avrea's free minutes ran out, so x86 Linux avrea labels run on GitHub's
-    `ubuntu-latest` (free and unmetered for public repositories; this lane
-    accepts only public repositories). Boat labels are an explicit opt-in for
-    work GitHub can't do (snapshots/forks, >4 vCPU, long-lived agents).
-    Everything else passes through unchanged."""
-    if re.fullmatch(r'avrea-ubuntu-(?:latest|22\.04|24\.04|26\.04)-(?:1|2|4|8|16|32)-vcpu(?:-\d+gb)?', runner):
-        return 'ubuntu-latest'
+    Default remains free GitHub `ubuntu-latest` for routine checks, while explicit
+    `avrea-*` and `boat*` labels pass through unchanged so speed-critical repos
+    can use Avrea runners explicitly."""
     return runner
 
 
@@ -33,7 +29,7 @@ def validate_inputs(env):
     if not re.fullmatch(r'[0-9a-f]{40}', sha):
         raise ValueError('sha must be an exact lowercase 40-character commit')
     runner = env['INPUT_RUNNER']
-    linux = r'avrea-ubuntu-(?:latest|22\.04|24\.04|26\.04)-(?:arm-)?(?:(?:1|2|4|8|16|32)-vcpu|4-vcpu-8gb|8-vcpu-16gb)'
+    linux = r'avrea-ubuntu-latest|avrea-ubuntu-(?:latest|22\.04|24\.04|26\.04)-(?:arm-)?(?:(?:1|2|4|8|16|32)-vcpu|4-vcpu-8gb|8-vcpu-16gb)'
     if not re.fullmatch(linux + r'|boat(?:-small|-large|-xlarge)?|avrea-macos-26-(?:8|16)-vcpu|avrea-windows-2025-(?:2|4|8|16)-vcpu|ubuntu-latest|windows-latest|macos-14|macos-15|macos-26', runner):
         raise ValueError('unsupported runner label (GitHub labels are timing controls only)')
     if '-arm-32-' in runner or '22.04-arm-' in runner:
