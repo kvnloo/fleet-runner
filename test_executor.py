@@ -63,15 +63,17 @@ class InputTests(unittest.TestCase):
             self.assertEqual(select_index(root, 'official'), 'official')
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class RunLabelTests(unittest.TestCase):
-    def test_avrea_linux_runs_free_on_github(self):
-        for label in ('avrea-ubuntu-latest-2-vcpu', 'avrea-ubuntu-24.04-8-vcpu', 'avrea-ubuntu-latest-4-vcpu-8gb'):
+    def test_avrea_linux_passes_through(self):
+        for label in ('avrea-ubuntu-latest', 'avrea-ubuntu-latest-2-vcpu', 'avrea-ubuntu-24.04-8-vcpu', 'avrea-ubuntu-latest-4-vcpu-8gb'):
             with self.subTest(label=label):
-                self.assertEqual(run_label(label), 'ubuntu-latest')
+                self.assertEqual(run_label(label), label)
+                env = {
+                    'INPUT_REPOSITORY': 'owner/repo', 'INPUT_SHA': 'a' * 40, 'INPUT_RUNNER': label,
+                    'INPUT_REQUEST_ID': 'r1', 'INPUT_COMMAND': 'true', 'INPUT_MATRIX': '[]',
+                    'INPUT_PARALLEL': '1', 'INPUT_TIMEOUT': '5', 'INPUT_FETCH': '',
+                }
+                validate_inputs(env)
 
     def test_boat_and_others_pass_through(self):
         for label in ('boat', 'boat-large', 'avrea-macos-26-8-vcpu', 'avrea-ubuntu-latest-arm-4-vcpu', 'ubuntu-latest'):
@@ -83,3 +85,7 @@ class RunLabelTests(unittest.TestCase):
                'INPUT_REQUEST_ID': 'r1', 'INPUT_COMMAND': 'true', 'INPUT_MATRIX': '[]',
                'INPUT_PARALLEL': '1', 'INPUT_TIMEOUT': '5', 'INPUT_FETCH': ''}
         validate_inputs(env)
+
+
+if __name__ == '__main__':
+    unittest.main()
